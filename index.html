@@ -6,51 +6,63 @@
 <title>Control Chart Playground</title>
 <meta name="description" content="Paste your numbers and get a control chart that explains itself in plain English.">
 <style>
+/* Design idea: gray for context, colour only where the eye should go.
+   Teal = the tool itself (buttons, links, target). Blue = what the data is telling you. */
 :root{
-  --bg:#f3f6f8; --panel:#fff; --ink:#14212b; --ink2:#4d5d69; --ink3:#7d8b96; --line:#dbe3e8;
-  --accent:#1f6f8b; --accent-bg:#e2f0f5; --data:#2563c9;
-  --good:#1b7a46; --good-bg:#e1f3e8; --warn:#8a6100; --warn-bg:#fbf1d3; --bad:#b42f2f; --bad-bg:#fbe4e4;
+  --bg:#ffffff; --ink:#1f2933; --ink2:#52606d; --ink3:#7b8794; --line:#e4e7eb; --soft:#f5f7fa;
+  --ctx:#a7b1bc;
+  --teal:#0b6e72; --teal-bg:#e2f3f2;
+  --blue:#1756a9; --blue-bg:#e6eefa;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0f171d; --panel:#172229; --ink:#e7eef2; --ink2:#a9b8c2; --ink3:#788893; --line:#2a3a44;
-  --accent:#6cc1dd; --accent-bg:#16323d; --data:#7aa7f5;
-  --good:#6dd39b; --good-bg:#15301f; --warn:#e8c062; --warn-bg:#382d10; --bad:#f08a8a; --bad-bg:#3a1a1a; color-scheme:dark;}}
+  --bg:#10181d; --ink:#e6edf1; --ink2:#aab7c2; --ink3:#7f8d99; --line:#26343d; --soft:#16222a;
+  --ctx:#5f6d79;
+  --teal:#4fc4bd; --teal-bg:#123232;
+  --blue:#7cb1ff; --blue-bg:#172a45; color-scheme:dark;}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
-.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
-h1{font-size:26px;margin:0 0 4px}
-h2{font-size:18px;margin:0 0 8px}
-.sub{color:var(--ink2);font-size:14px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:720px){.grid{grid-template-columns:1fr}}
-label{font-size:13px;font-weight:600;display:block;margin-bottom:4px}
-textarea,input,select{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-textarea{width:100%;min-height:190px;resize:vertical;font-family:ui-monospace,Consolas,monospace}
-input[type=number]{width:90px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:10px}
-.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
-.btn:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font)}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 60px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;font-weight:700}
+h2{font-size:18px;margin:0 0 10px;font-weight:700}
+.sub{color:var(--ink2);font-size:15px}
+.step{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
+section{margin-top:36px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media (max-width:720px){.grid{grid-template-columns:minmax(0,1fr);gap:24px}}
+select,textarea{max-width:100%}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+textarea,input,select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+textarea{width:100%;min-height:200px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+input[type=number]{width:96px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:12px}
+.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:600}
+.btn.primary:hover{opacity:.9;color:var(--bg)}
+.btn:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.tip{background:var(--accent-bg);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:10px}
-.err{color:var(--bad);font-size:13px;margin-top:6px;min-height:1em}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:6px}
-.stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.stat span{font-size:12px;color:var(--ink2)}
-.verdict{border-radius:10px;padding:12px 14px;font-weight:600;margin-top:4px}
-.find{list-style:none;padding:0;margin:8px 0 0}
-.find li{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
-.find li b{margin-right:6px}
-.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;margin-right:6px}
-svg text{font-size:11px;fill:var(--ink2)}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2);margin-top:4px}
-.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
-details summary{cursor:pointer;font-weight:600}
-.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink3);font-size:12px;text-align:center;line-height:1.6}
+.note{color:var(--ink2);font-size:14px;margin-top:12px;padding-left:12px;border-left:3px solid var(--teal)}
+.err{color:var(--blue);font-weight:600;font-size:14px;margin-top:8px;min-height:1em}
+.takeaway{font-size:22px;line-height:1.3;font-weight:700;margin:0 0 6px}
+.takeaway.flag{color:var(--blue)}
+.key{font-size:14px;color:var(--ink2);margin:0 0 6px}
+.k-ctx{color:var(--ink3);font-weight:700}.k-blue{color:var(--blue);font-weight:700}.k-teal{color:var(--teal);font-weight:700}
+.find{list-style:none;padding:0;margin:4px 0 0}
+.find li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.find li:first-child{border-top:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--ink2);background:var(--soft);border-radius:4px;padding:1px 7px;margin-right:8px}
+.tag.blue{color:var(--blue);background:var(--blue-bg)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:14px}
+.stat span{display:block;font-size:13px;color:var(--ink2)}
+.stat b{font-size:20px;font-variant-numeric:tabular-nums}
+.chartbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+svg text{font-size:12px;fill:var(--ink3);font-family:var(--font)}
+details summary{cursor:pointer;font-weight:700;color:var(--teal)}
+details .sub p{margin:10px 0}
+hr{border:0;border-top:1px solid var(--line);margin:36px 0 0}
+.foot{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px;text-align:center;line-height:1.6}
+code{background:var(--soft);padding:1px 4px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -58,16 +70,18 @@ details summary{cursor:pointer;font-weight:600}
   <h1>Control Chart Playground</h1>
   <div class="sub">Paste your numbers. Get a control chart that tells you, in plain English, whether anything unusual happened.</div>
 
-  <div class="grid">
-    <div class="panel">
-      <h2>1. Your numbers</h2>
+  <section class="grid">
+    <div>
+      <div class="step">Step 1</div>
+      <h2>Your numbers</h2>
       <label for="data">One number per line, or separated by commas or spaces. You can add a label first, like <code>Week 3, 78.5</code>.</label>
       <textarea id="data" spellcheck="false"></textarea>
-      <div class="sub" style="margin-top:8px">Or try a sample:</div>
+      <div class="sub" style="margin-top:8px;font-size:14px">Or try a sample:</div>
       <div class="samples" id="samples"></div>
     </div>
-    <div class="panel">
-      <h2>2. Settings</h2>
+    <div>
+      <div class="step">Step 2</div>
+      <h2>Settings</h2>
       <div class="row" style="margin-top:0">
         <div><label for="base">Work out the limits from</label>
           <select id="base"><option value="all">All the points</option><option value="first">Only the first points (a baseline)</option></select></div>
@@ -77,46 +91,45 @@ details summary{cursor:pointer;font-weight:600}
         <div><label for="target">Target (optional)</label><input id="target" type="number" step="any" placeholder="none"></div>
         <div><label for="unit">Unit (optional)</label><input id="unit" type="text" maxlength="12" placeholder="%, min, ..." style="width:110px"></div>
       </div>
-      <div class="tip"><b>Which chart is this?</b> An <b>individuals chart</b> (also called an I-MR chart). It's the right one when you have one number per time period, like a weekly pass rate or the minutes each call took.</div>
-      <div class="tip"><b>Baseline tip:</b> if you made a change partway through, work out the limits from the points <i>before</i> the change. Then you can see whether the points after it really are different.</div>
+      <div class="note"><b>Which chart is this?</b> An individuals chart (also called an I-MR chart). It fits when you have one number per time period, like a weekly pass rate or the minutes each call took.</div>
+      <div class="note"><b>Made a change partway through?</b> Work out the limits from the points <i>before</i> the change. Then you can see whether the points after it really are different.</div>
       <div class="row"><button class="btn primary" id="go">Draw the chart</button></div>
       <div class="err" id="err" role="alert"></div>
     </div>
-  </div>
+  </section>
 
   <div id="out" hidden>
-    <div class="panel">
-      <h2>3. What the chart says</h2>
-      <div id="verdict" class="verdict"></div>
-      <ul class="find" id="finds"></ul>
-    </div>
-
-    <div class="panel">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
-        <h2 style="margin:0">Individuals chart</h2>
-        <button class="btn" id="png">Download chart as a picture</button>
+    <hr>
+    <section style="margin-top:28px">
+      <div class="step">Step 3: What the chart says</div>
+      <div class="chartbar">
+        <div style="flex:1;min-width:260px">
+          <p class="takeaway" id="takeaway"></p>
+          <p class="key" id="key"></p>
+        </div>
+        <button class="btn" id="png">Download as a picture</button>
       </div>
       <div id="chartI"></div>
-      <div class="legend"><span><i style="border-color:var(--data)"></i>Your numbers</span><span><i style="border-color:var(--ink3);border-top-style:dashed"></i>Average (center line)</span><span><i style="border-color:var(--bad);border-top-style:dashed"></i>Control limits</span><span id="tLeg"><i style="border-color:var(--good)"></i>Target</span><span><span class="chip" style="background:var(--bad);color:var(--panel)">&nbsp;</span>Flagged point</span></div>
+      <ul class="find" id="finds"></ul>
       <div class="stats" id="stats"></div>
-    </div>
+    </section>
 
-    <div class="panel">
-      <h2>Moving range chart</h2>
-      <div class="sub">How much each point jumped from the one before. A big jump here means one sudden change, even if the point is still inside the limits above.</div>
+    <section>
+      <h2>How much each point jumped</h2>
+      <p class="key">This is the moving range chart: the gap between each point and the one before. A <span class="k-blue">blue</span> spike is one sudden jump, even if the point itself stayed inside the normal range.</p>
       <div id="chartMR"></div>
-    </div>
+    </section>
 
-    <div class="panel">
+    <section>
       <details>
         <summary>How the limits and rules work</summary>
-        <div class="sub" style="margin-top:8px">
-          <p><b>Center line</b> is the average of the baseline points.</p>
-          <p><b>Moving range (MR)</b> is the gap between each point and the one before it. The average of those gaps estimates normal, everyday variation.</p>
-          <p><b>Control limits</b> are the average plus or minus 2.66 × the average moving range. That works out to about 3 standard deviations. Points inside the limits are normal ups and downs. The limits describe what the process <i>does</i>, not what you want it to do, so they are not targets.</p>
+        <div class="sub">
+          <p><b>Average (center line)</b> is the average of the baseline points.</p>
+          <p><b>Moving range</b> is the gap between each point and the one before it. The average of those gaps estimates normal, everyday variation.</p>
+          <p><b>Normal range (control limits)</b> is the average plus or minus 2.66 × the average moving range. That's about 3 standard deviations. Points inside it are ordinary ups and downs. The limits describe what the process <i>does</i>, not what you want it to do, so they are not targets.</p>
           <p><b>The four rules used here</b> are a common starting set, adapted from the Western Electric rules:</p>
           <ol>
-            <li>One point outside a control limit.</li>
+            <li>One point outside the normal range.</li>
             <li>8 points in a row on the same side of the average (a shift).</li>
             <li>6 points in a row all going up, or all going down (a trend).</li>
             <li>2 out of 3 points in a row far from the average, past 2 standard deviations, on the same side (an early warning).</li>
@@ -124,7 +137,7 @@ details summary{cursor:pointer;font-weight:600}
           <p>A flag means "look into this", not "something is definitely wrong". With fewer than 20 baseline points the limits are rough, so treat flags as hints.</p>
         </div>
       </details>
-    </div>
+    </section>
   </div>
 
   <footer class="foot">
@@ -161,7 +174,7 @@ function parse(text){
   const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
   const labelled=lines.length>1&&lines.every(l=>/[,\t;:]/.test(l)&&isNum(l.split(/[,\t;:]/).pop()));
   if(labelled){
-    lines.forEach(l=>{const parts=l.split(/[,\t;:]/);const v=parts.pop().trim();out.push({label:parts.join(',').trim(),v:+v});});
+    lines.forEach(l=>{const parts=l.split(/[,\t;:]/);const v=parts.pop().trim().replace(/%$/,'');out.push({label:parts.join(',').trim(),v:+v});});
   }else{
     lines.join(' ').split(/[\s,;\t]+/).filter(Boolean).forEach(t=>{const c=t.replace(/%$/,'');if(isNum(c))out.push({label:'',v:+c});else bad.push(t);});
   }
@@ -170,6 +183,7 @@ function parse(text){
 }
 function isNum(s){s=String(s).trim().replace(/%$/,'');return s!==''&&isFinite(+s);}
 
+// Each finding has: rule, the points involved, a short headline, and a full sentence.
 function analyse(pts,baseN){
   const v=pts.map(p=>p.v),b=v.slice(0,baseN);
   const mean=b.reduce((a,x)=>a+x,0)/b.length;
@@ -179,26 +193,30 @@ function analyse(pts,baseN){
   const sigma=mrBar/1.128;
   const ucl=mean+3*sigma,lcl=mean-3*sigma,mrUcl=3.267*mrBar;
   const flags=v.map(()=>new Set()),finds=[];
-  const add=(rule,idxs,text)=>{idxs.forEach(i=>flags[i].add(rule));finds.push({rule,idxs,text});};
-  const L=i=>pts[i].label;
+  const add=(rule,idxs,head,text)=>{idxs.forEach(i=>flags[i].add(rule));finds.push({rule,idxs,head,text});};
+  const L=i=>esc(pts[i].label);
   if(sigma===0)return {mean,ucl,lcl,mrBar,mrAll,mrUcl,sigma,flags,finds,flat:true};
-  const span=(s,e)=>s===e?esc(L(s)):`${esc(L(s))} to ${esc(L(e))} (${e-s+1} points)`;
+  const span=(s,e)=>s===e?L(s):`${L(s)} to ${L(e)}`;
   // Rule 1: outside the limits. Neighbouring points on the same side are reported together.
   const r1=new Set();
   runs(v.map(x=>x>ucl?1:x<lcl?-1:0),1,(s,e,side)=>{range(s,e).forEach(i=>r1.add(i));
-    const one=s===e,lim=fmt(side>0?ucl:lcl);
-    add(1,range(s,e),`${span(s,e)}${one?` (${fmt(v[s])}) is`:' are all'} ${side>0?'above the upper':'below the lower'} limit (${lim}). That's outside normal ups and downs, so something likely changed${one?'':' and stayed changed'}.`);});
+    const one=s===e,lim=fmt(side>0?ucl:lcl),dir=side>0?'above':'below';
+    add(1,range(s,e),`${span(s,e)} ${side>0?'rose above':'fell below'} the normal range`,
+      `${span(s,e)}${one?` (${fmt(v[s])}) is`:` (${e-s+1} points) are all`} ${dir} the ${side>0?'upper':'lower'} limit (${lim}). That's outside normal ups and downs, so something likely changed${one?'':' and stayed changed'}.`);});
   // Rule 2: 8 in a row on one side
-  runs(v.map(x=>x>mean?1:x<mean?-1:0),8,(s,e,side)=>add(2,range(s,e),`${esc(L(s))} to ${esc(L(e))}: ${e-s+1} points in a row ${side>0?'above':'below'} the average. That usually means the process has shifted ${side>0?'up':'down'}.`));
+  runs(v.map(x=>x>mean?1:x<mean?-1:0),8,(s,e,side)=>add(2,range(s,e),`The process shifted ${side>0?'up':'down'} from ${L(s)}`,
+    `${span(s,e)}: ${e-s+1} points in a row ${side>0?'above':'below'} the average. That usually means the process has shifted ${side>0?'up':'down'}.`));
   // Rule 3: 6 in a row going up or down (5 steps the same direction)
-  runs(v.map((x,i)=>i===0?0:x>v[i-1]?1:x<v[i-1]?-1:0),5,(s,e,dir)=>add(3,range(s-1,e),`${esc(L(s-1))} to ${esc(L(e))}: ${e-s+2} points in a row, each ${dir>0?'higher':'lower'} than the last. That's a steady ${dir>0?'climb':'slide'}, not random noise.`));
+  runs(v.map((x,i)=>i===0?0:x>v[i-1]?1:x<v[i-1]?-1:0),5,(s,e,dir)=>add(3,range(s-1,e),`A steady ${dir>0?'climb':'slide'} from ${L(s-1)} to ${L(e)}`,
+    `${span(s-1,e)}: ${e-s+2} points in a row, each ${dir>0?'higher':'lower'} than the last. That's a steady ${dir>0?'climb':'slide'}, not random noise.`));
   // Rule 4: 2 of 3 in a row beyond 2 sigma on the same side. Only reported for points
   // that rule 1 did not already catch, because that is when the early warning adds something.
   [1,-1].forEach(side=>{
     const far=j=>side>0?v[j]>mean+2*sigma:v[j]<mean-2*sigma,hit=new Set();
     for(let i=2;i<v.length;i++){const w=[i-2,i-1,i].filter(far);if(w.length>=2)w.forEach(j=>hit.add(j));}
     const only=[...hit].filter(j=>!r1.has(j)).sort((a,b)=>a-b);
-    if(only.length)add(4,only,`${only.map(j=>esc(L(j))).join(', ')}: part of 2 out of 3 points in a row far ${side>0?'above':'below'} the average (past ${fmt(side>0?mean+2*sigma:mean-2*sigma)}), though still inside the limits. An early warning that things may be moving.`);});
+    if(only.length)add(4,only,`An early warning around ${L(only[0])}`,
+      `${only.map(j=>L(j)).join(', ')}: part of 2 out of 3 points in a row far ${side>0?'above':'below'} the average (past ${fmt(side>0?mean+2*sigma:mean-2*sigma)}), though still inside the normal range. Things may be starting to move.`);});
   return {mean,ucl,lcl,mrBar,mrAll,mrUcl,sigma,flags,finds};
 }
 function range(a,b){const r=[];for(let i=a;i<=b;i++)r.push(i);return r;}
@@ -212,28 +230,43 @@ function runs(signs,minLen,cb){
   }
 }
 
+// Draw a chart. Gray = context, blue = flagged, teal = target. Lines are labelled directly on the right.
 function svgChart(vals,labels,o){
-  const W=900,H=300,Lm=56,R=16,T=14,B=40,n=vals.length;
+  // Draw at the real on-screen width so the text stays readable on a phone
+  const box=o.box&&o.box.clientWidth||900,narrow=box<600;
+  const W=Math.max(320,Math.min(900,box)),H=narrow?260:300,Lm=narrow?38:48,R=narrow?92:128,T=14,B=34,n=vals.length;
   const finite=vals.filter(x=>x!=null);
   const lines=[o.center,o.ucl,o.lcl,o.target].filter(x=>x!=null&&isFinite(x));
   let lo=Math.min(...finite,...lines),hi=Math.max(...finite,...lines);
   const pad=(hi-lo||Math.abs(hi)||1)*0.08;lo-=pad;hi+=pad;
   const x=i=>Lm+(n<2?0:i*(W-Lm-R)/(n-1)),y=v=>T+(hi-v)*(H-T-B)/(hi-lo);
+  const isF=i=>o.flag&&vals[i]!=null&&o.flag(i);
   let g='';
-  for(let t=0;t<=4;t++){const v=lo+(hi-lo)*t/4;g+=`<line x1="${Lm}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${Lm-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;}
-  const step=Math.max(1,Math.ceil(n/12));
+  // Light blue bands behind stretches of flagged points
+  const half=(W-Lm-R)/Math.max(1,n-1)/2;
+  for(let i=0;i<n;i++){if(!isF(i))continue;let j=i;while(j+1<n&&isF(j+1))j++;
+    g+=`<rect x="${Math.max(Lm,x(i)-half)}" y="${T}" width="${Math.min(W-R,x(j)+half)-Math.max(Lm,x(i)-half)}" height="${H-T-B}" fill="var(--blue-bg)"/>`;i=j;}
+  // Axis: a few value labels only, no gridlines
+  for(let t=0;t<=3;t++){const v=lo+(hi-lo)*t/3;g+=`<text x="${Lm-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;}
+  g+=`<line x1="${Lm}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>`;
+  const step=Math.max(1,Math.ceil(n/(narrow?4:10)));
   for(let i=0;i<n;i+=step)g+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle">${esc(shortLab(labels[i]))}</text>`;
-  if(o.baseN&&o.baseN<n){const bx=(x(o.baseN-1)+x(o.baseN))/2;g+=`<line x1="${bx}" x2="${bx}" y1="${T}" y2="${H-B}" stroke="var(--ink3)" stroke-dasharray="2 4"/><text x="${bx+4}" y="${T+10}">after baseline →</text>`;}
-  const hl=(v,col,dash,lab)=>{if(v==null||!isFinite(v))return;g+=`<line x1="${Lm}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.5" ${dash?'stroke-dasharray="6 4"':''}/><text x="${W-R}" y="${y(v)-4}" text-anchor="end" style="fill:${col}">${lab} ${fmt(v)}</text>`;};
-  hl(o.ucl,'var(--bad)',1,'UCL');hl(o.lcl,'var(--bad)',1,'LCL');hl(o.center,'var(--ink3)',1,o.centerLab||'Avg');hl(o.target,'var(--good)',0,'Target');
-  const segs=[];let cur=[];vals.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[];}else cur.push(x(i)+','+y(v));});if(cur.length)segs.push(cur);
-  segs.forEach(s=>{g+=`<polyline fill="none" stroke="var(--data)" stroke-width="2" stroke-linejoin="round" points="${s.join(' ')}"/>`;});
-  vals.forEach((v,i)=>{if(v==null)return;const f=o.flag&&o.flag(i);g+=`<circle cx="${x(i)}" cy="${y(v)}" r="${f?5.5:3.5}" fill="${f?'var(--bad)':'var(--data)'}" stroke="var(--panel)" stroke-width="1"><title>${esc(labels[i])}: ${fmt(v)}${o.unit?esc(o.unit):''}${f?' (flagged)':''}</title></circle>`;});
+  if(o.baseN&&o.baseN<n){const bx=(x(o.baseN-1)+x(o.baseN))/2;g+=`<line x1="${bx}" x2="${bx}" y1="${T}" y2="${H-B}" stroke="var(--ctx)" stroke-dasharray="2 4"/><text x="${bx+5}" y="${H-B-6}">${narrow?'after':'after the baseline'}</text>`;}
+  // Reference lines, with labels pushed apart so they never overlap
+  const refs=[];
+  const hl=(v,col,dash,lab,w)=>{if(v==null||!isFinite(v))return;g+=`<line x1="${Lm}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="${w||1.5}" ${dash?'stroke-dasharray="5 4"':''}/>`;refs.push({y:y(v),txt:`${lab} ${fmt(v)}`,col});};
+  hl(o.ucl,'var(--ctx)',1,narrow?'Upper':'Upper limit');hl(o.center,'var(--ctx)',1,narrow?'Avg':(o.centerLab||'Average'),1);hl(o.lcl,'var(--ctx)',1,narrow?'Lower':'Lower limit');hl(o.target,'var(--teal)',0,'Target',2);
+  refs.sort((a,b)=>a.y-b.y);for(let i=1;i<refs.length;i++)if(refs[i].y-refs[i-1].y<15)refs[i].y=refs[i-1].y+15;
+  refs.forEach(r=>{g+=`<text x="${W-R+8}" y="${r.y+4}" style="fill:${r.col};font-weight:${r.col==='var(--teal)'?700:400}">${r.txt}</text>`;});
+  // The data: a gray line, with blue over the flagged stretches
+  const segs=[];let cur=[];vals.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[];}else cur.push(i);});if(cur.length)segs.push(cur);
+  segs.forEach(s=>{g+=`<polyline fill="none" stroke="var(--ctx)" stroke-width="2" stroke-linejoin="round" points="${s.map(i=>x(i)+','+y(vals[i])).join(' ')}"/>`;});
+  for(let i=1;i<n;i++)if(isF(i)&&isF(i-1))g+=`<line x1="${x(i-1)}" y1="${y(vals[i-1])}" x2="${x(i)}" y2="${y(vals[i])}" stroke="var(--blue)" stroke-width="3"/>`;
+  vals.forEach((v,i)=>{if(v==null)return;const f=isF(i);g+=`<circle cx="${x(i)}" cy="${y(v)}" r="${f?5.5:3}" fill="${f?'var(--blue)':'var(--ctx)'}"><title>${esc(labels[i])}: ${fmt(v)}${o.unit?esc(o.unit):''}${f?' (flagged)':''}</title></circle>`;});
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(o.aria)}" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 function shortLab(s){s=String(s);return s.length>10?s.slice(0,9)+'…':s;}
 
-let last=null;
 function draw(){
   const err=$('err');err.textContent='';
   const fail=m=>{err.textContent=m;$('out').hidden=true;};
@@ -247,34 +280,49 @@ function draw(){
   const tRaw=$('target').value.trim(),target=tRaw===''?null:+tRaw,unit=$('unit').value.trim();
   const a=analyse(pts,baseN);
   const labels=pts.map(p=>p.label);
-  last={pts,a,target,unit,baseN};
   $('out').hidden=false;
-  $('tLeg').hidden=target==null;
-  $('chartI').innerHTML=svgChart(pts.map(p=>p.v),labels,{center:a.mean,ucl:a.flat?null:a.ucl,lcl:a.flat?null:a.lcl,target,baseN,unit,flag:i=>a.flags[i].size>0,aria:`Individuals control chart of ${pts.length} points`});
-  $('chartMR').innerHTML=svgChart(a.mrAll,labels,{center:a.mrBar,centerLab:'Avg MR',ucl:a.flat?null:a.mrUcl,baseN,unit,flag:i=>a.mrAll[i]!=null&&!a.flat&&a.mrAll[i]>a.mrUcl,aria:'Moving range chart'});
-  const u=unit?esc(unit):'';
-  const stat=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
-  $('stats').innerHTML=stat(fmt(a.mean)+u,'Average')+(a.flat?'':stat(fmt(a.lcl)+u+' – '+fmt(a.ucl)+u,'Normal range (control limits)'))+stat(fmt(a.mrBar),'Average moving range')+stat(pts.length,'Points')+stat(baseN===pts.length?'All':'First '+baseN,'Used for the limits')+(target==null?'':stat(fmt(pts.slice(-4).reduce((s,p)=>s+p.v,0)/Math.min(4,pts.length)-target)+u,'Last 4 points vs target'));
-  const V=$('verdict'),F=$('finds');
-  if(a.flat){V.style.background='var(--accent-bg)';V.style.color='var(--accent)';V.textContent='Every baseline point is exactly the same, so there is no variation to work out limits from.';F.innerHTML='';return;}
-  const n=new Set(a.finds.flatMap(f=>f.idxs)).size;
-  if(!a.finds.length){V.style.background='var(--good-bg)';V.style.color='var(--good)';V.textContent='Stable. Every point is inside the normal range and no patterns were found. The ups and downs are ordinary variation, so there is nothing to chase.';}
-  else{V.style.background='var(--bad-bg)';V.style.color='var(--bad)';V.textContent=`Something unusual: ${a.finds.length} signal${a.finds.length>1?'s':''} involving ${n} point${n>1?'s':''}. Look at what was different at these times.`;}
-  const ruleChip=r=>`<span class="chip" style="background:var(--warn-bg);color:var(--warn)">Rule ${r}</span>`;
+
+  // The headline states the takeaway, so nobody has to work it out from the chart
+  const T=$('takeaway');
+  if(a.flat){T.className='takeaway';T.textContent='No variation: every baseline point is exactly the same, so there are no limits to work out.';}
+  else if(!a.finds.length){T.className='takeaway';T.textContent='Stable: these ups and downs are ordinary variation, with nothing unusual to chase.';}
+  else{const main=a.finds.find(f=>f.rule===1)||a.finds[0],more=a.finds.length-1;
+    T.className='takeaway flag';T.innerHTML=`${main.head}${more?`<span style="font-weight:400;color:var(--ink2)">. ${more} more signal${more>1?'s are':' is'} listed under the chart.</span>`:''}`;}
+  $('key').innerHTML=a.flat?'':`<span class="k-ctx">Gray</span> points are ordinary variation. <span class="k-blue">Blue</span> points are the ones the rules flagged. Dashed lines mark the normal range${target!=null?', and the <span class="k-teal">teal</span> line is your target':''}.`;
+  const pngTitle=T.textContent;
+  last={pts,a,target,unit,baseN,labels,pngTitle};
+  renderCharts();
+  $('png').dataset.title=pngTitle;
+
   let notes='';
-  if(baseN<20)notes+=`<li><span class="chip" style="background:var(--accent-bg);color:var(--accent)">Note</span>The limits come from only ${baseN} points. With fewer than 20 they are rough, so treat flags as hints.</li>`;
-  if(bad.length)notes+=`<li><span class="chip" style="background:var(--accent-bg);color:var(--accent)">Note</span>Skipped ${bad.length} item${bad.length>1?'s':''} that weren't numbers: ${esc(bad.slice(0,5).join(', '))}${bad.length>5?'…':''}</li>`;
-  F.innerHTML=a.finds.map(f=>`<li>${ruleChip(f.rule)}${f.text}</li>`).join('')+notes;
+  if(!a.flat&&baseN<20)notes+=`<li><span class="tag">Note</span>The limits come from only ${baseN} points. With fewer than 20 they are rough, so treat flags as hints.</li>`;
+  if(bad.length)notes+=`<li><span class="tag">Note</span>Skipped ${bad.length} item${bad.length>1?'s':''} that weren't numbers: ${esc(bad.slice(0,5).join(', '))}${bad.length>5?'…':''}</li>`;
+  $('finds').innerHTML=a.finds.map(f=>`<li><span class="tag blue">Rule ${f.rule}</span>${f.text}</li>`).join('')+notes;
+
+  const u=unit?esc(unit):'';
+  const stat=(v,l)=>`<div class="stat"><span>${l}</span><b>${v}</b></div>`;
+  $('stats').innerHTML=stat(fmt(a.mean)+u,'Average')+(a.flat?'':stat(fmt(a.lcl)+u+' to '+fmt(a.ucl)+u,'Normal range'))+stat(pts.length,'Points')+stat(baseN===pts.length?'All':'First '+baseN,'Used for the limits')+(target==null?'':stat(fmt(pts.slice(-4).reduce((s,p)=>s+p.v,0)/Math.min(4,pts.length)-target)+(unit==='%'?' pts':u),'Last 4 vs target'));
 }
 
-// Download the individuals chart as a PNG
+let last=null;
+function renderCharts(){
+  if(!last)return;const {pts,a,target,unit,baseN,labels,pngTitle}=last;
+  $('chartI').innerHTML=svgChart(pts.map(p=>p.v),labels,{box:$('chartI'),center:a.mean,ucl:a.flat?null:a.ucl,lcl:a.flat?null:a.lcl,target,baseN,unit,flag:i=>a.flags[i].size>0,aria:`Individuals control chart of ${pts.length} points. ${pngTitle}`});
+  $('chartMR').innerHTML=svgChart(a.mrAll,labels,{box:$('chartMR'),center:a.mrBar,centerLab:'Average jump',ucl:a.flat?null:a.mrUcl,baseN,unit,flag:i=>!a.flat&&a.mrAll[i]>a.mrUcl,aria:'Moving range chart'});
+}
+let rsz;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(renderCharts,150);});
+
+// Download the main chart, with its headline, as a PNG
 $('png').onclick=()=>{
   const svg=$('chartI').querySelector('svg');if(!svg)return;
-  const cs=getComputedStyle(document.documentElement);
-  let s=new XMLSerializer().serializeToString(svg).replace(/var\((--[a-z0-9-]+)\)/g,(m,v)=>cs.getPropertyValue(v).trim());
-  s=s.replace('<svg ','<svg style="font:11px system-ui,sans-serif" ').replace(/<text /g,`<text fill="${cs.getPropertyValue('--ink2').trim()}" `);
-  const img=new Image(),W=1800,H=600;
-  img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle=cs.getPropertyValue('--panel').trim();x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);
+  const cs=getComputedStyle(document.documentElement),cv=n=>cs.getPropertyValue(n).trim();
+  let s=new XMLSerializer().serializeToString(svg).replace(/var\((--[a-z0-9-]+)\)/g,(m,v)=>cv(v));
+  s=s.replace('<svg ','<svg style="font:12px system-ui,sans-serif" ').replace(/<text /g,`<text fill="${cv('--ink3')}" `);
+  const vb=svg.viewBox.baseVal,img=new Image(),W=1800,H=Math.round(W*vb.height/vb.width),top=110;
+  img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H+top;const x=c.getContext('2d');
+    x.fillStyle=cv('--bg');x.fillRect(0,0,W,H+top);
+    x.fillStyle=$('takeaway').classList.contains('flag')?cv('--blue'):cv('--ink');x.font='bold 40px system-ui,sans-serif';x.fillText($('png').dataset.title||'',96,70,W-192);
+    x.drawImage(img,0,top,W,H);
     const a=document.createElement('a');a.download='control-chart.png';a.href=c.toDataURL('image/png');a.click();};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 };
