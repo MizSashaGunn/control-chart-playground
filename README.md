@@ -27,7 +27,7 @@ You can paste straight from a spreadsheet: two columns (label and number) work, 
 
 ## Design
 
-The style follows the "storytelling with data" approach: gray for context, colour only where you should look (blue for flagged points), a headline that states the takeaway, and labels placed directly on the lines instead of a legend. All text meets WCAG AA contrast in light and dark mode, and the colours avoid red/green so they work for colour-blind readers.
+The style is clean and focused, built to tell the story in the data: gray for context, colour only where you should look (blue for flagged points), a headline that states the takeaway, and labels placed directly on the lines instead of a legend. All text meets WCAG AA contrast in light and dark mode, and the colours avoid red/green so they work for colour-blind readers.
 
 ## The math
 
