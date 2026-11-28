@@ -31,7 +31,7 @@ The style follows the "storytelling with data" approach: gray for context, colou
 
 ## The math
 
-Limits = average ± 2.66 × the average moving range, which is about 3 standard deviations (standard deviation estimated as the average moving range ÷ 1.128). The moving range chart's upper limit is 3.267 × the average moving range. The rules are adapted from the Western Electric rules.
+Limits = average ± 2.66 × the average moving range, which is about 3 standard deviations (standard deviation estimated as the average moving range ÷ 1.128). The moving range chart's upper limit is 3.267 × the average moving range. Rules 1, 2 and 4 come from the Western Electric rules, and rule 3 (the trend) comes from the Nelson rules.
 
 This is a learning tool, not professional statistical advice.
 

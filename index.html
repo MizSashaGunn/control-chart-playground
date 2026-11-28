@@ -128,7 +128,7 @@ code{background:var(--soft);padding:1px 4px;border-radius:3px}
           <p><b>Average (center line)</b> is the average of the baseline points.</p>
           <p><b>Moving range</b> is the gap between each point and the one before it. The average of those gaps estimates normal, everyday variation.</p>
           <p><b>Normal range (control limits)</b> is the average plus or minus 2.66 × the average moving range. That's about 3 standard deviations. Points inside it are ordinary ups and downs. The limits describe what the process <i>does</i>, not what you want it to do, so they are not targets.</p>
-          <p><b>The four rules used here</b> are a common starting set, adapted from the Western Electric rules:</p>
+          <p><b>The four rules used here</b> are a common starting set. Rules 1, 2 and 4 come from the Western Electric rules, and rule 3 (the trend) from the Nelson rules:</p>
           <ol>
             <li>One point outside the normal range.</li>
             <li>8 points in a row on the same side of the average (a shift).</li>
@@ -317,6 +317,8 @@ function draw(){
   // The headline states the takeaway, so nobody has to work it out from the chart
   const T=$('takeaway');
   if(a.flat){T.className='takeaway';T.textContent='No variation: every baseline point is exactly the same, so there are no limits to work out.';}
+  else if(!a.finds.length&&target!=null&&(target>a.ucl||target<a.lcl)){T.className='takeaway flag';
+    T.textContent=`Stable, but the target (${fmt(target)}${unit}) is outside the normal range, so this process can't reliably hit it as it runs today.`;}
   else if(!a.finds.length){T.className='takeaway';T.textContent='Stable: these ups and downs are ordinary variation, with nothing unusual to chase.';}
   else{const main=a.finds.find(f=>f.rule===1)||a.finds[0],more=a.finds.length-1;
     T.className='takeaway flag';T.innerHTML=`${main.head}${more?`<span style="font-weight:400;color:var(--ink2)">. ${more} more signal${more>1?'s are':' is'} listed under the chart.</span>`:''}`;}
@@ -327,6 +329,7 @@ function draw(){
   $('png').dataset.title=pngTitle;
 
   let notes='';
+  if(!a.flat&&target!=null&&(target>a.ucl||target<a.lcl))notes+=`<li><span class="tag blue">Target</span>Your target is outside the normal range (${fmt(a.lcl)} to ${fmt(a.ucl)}). Reacting to single good or bad weeks won't get you there. Reaching it means changing the process itself, which is a job for an improvement project.</li>`;
   if(!a.flat&&baseN<20)notes+=`<li><span class="tag">Note</span>The limits come from only ${baseN} points. With fewer than 20 they are rough, so treat flags as hints.</li>`;
   readNotes.forEach(t=>{notes+=`<li><span class="tag">Note</span>${esc(t)}</li>`;});
   if(bad.length)notes+=`<li><span class="tag">Note</span>Skipped ${bad.length} item${bad.length>1?'s':''} that weren't numbers: ${esc(bad.slice(0,5).join(', '))}${bad.length>5?'…':''}</li>`;
