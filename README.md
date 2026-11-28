@@ -23,6 +23,12 @@ Paste your numbers and get a control chart that explains itself in plain English
 
 Open `index.html` in any browser. Paste numbers one per line, or separated by commas or spaces. Lines like `Week 3, 78.5` keep their labels.
 
+You can paste straight from a spreadsheet: two columns (label and number) work, and a header row is skipped. European number formats work too: `78,5` is read as 78.5 and `1.234,5` as 1234.5. The page tells you when it reads a comma that way.
+
+## Design
+
+The style follows the "storytelling with data" approach: gray for context, colour only where you should look (blue for flagged points), a headline that states the takeaway, and labels placed directly on the lines instead of a legend. All text meets WCAG AA contrast in light and dark mode, and the colours avoid red/green so they work for colour-blind readers.
+
 ## The math
 
 Limits = average ± 2.66 × the average moving range, which is about 3 standard deviations (standard deviation estimated as the average moving range ÷ 1.128). The moving range chart's upper limit is 3.267 × the average moving range. The rules are adapted from the Western Electric rules.

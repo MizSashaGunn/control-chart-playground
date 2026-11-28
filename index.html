@@ -9,14 +9,14 @@
 /* Design idea: gray for context, colour only where the eye should go.
    Teal = the tool itself (buttons, links, target). Blue = what the data is telling you. */
 :root{
-  --bg:#ffffff; --ink:#1f2933; --ink2:#52606d; --ink3:#7b8794; --line:#e4e7eb; --soft:#f5f7fa;
+  --bg:#ffffff; --ink:#1f2933; --ink2:#52606d; --ink3:#5a6673; --line:#e4e7eb; --soft:#f5f7fa;
   --ctx:#a7b1bc;
   --teal:#0b6e72; --teal-bg:#e2f3f2;
   --blue:#1756a9; --blue-bg:#e6eefa;
   --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#10181d; --ink:#e6edf1; --ink2:#aab7c2; --ink3:#7f8d99; --line:#26343d; --soft:#16222a;
+  --bg:#10181d; --ink:#e6edf1; --ink2:#aab7c2; --ink3:#8e9ba6; --line:#26343d; --soft:#16222a;
   --ctx:#5f6d79;
   --teal:#4fc4bd; --teal-bg:#123232;
   --blue:#7cb1ff; --blue-bg:#172a45; color-scheme:dark;}}
@@ -63,6 +63,7 @@ details .sub p{margin:10px 0}
 hr{border:0;border-top:1px solid var(--line);margin:36px 0 0}
 .foot{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink3);font-size:13px;text-align:center;line-height:1.6}
 code{background:var(--soft);padding:1px 4px;border-radius:3px}
+.foot a{color:var(--teal)}
 </style>
 </head>
 <body>
@@ -74,7 +75,7 @@ code{background:var(--soft);padding:1px 4px;border-radius:3px}
     <div>
       <div class="step">Step 1</div>
       <h2>Your numbers</h2>
-      <label for="data">One number per line, or separated by commas or spaces. You can add a label first, like <code>Week 3, 78.5</code>.</label>
+      <label for="data">One number per line, or separated by commas or spaces. You can add a label first, like <code>Week 3, 78.5</code>. You can paste straight from a spreadsheet, and decimal commas (<code>78,5</code>) work too.</label>
       <textarea id="data" spellcheck="false"></textarea>
       <div class="sub" style="margin-top:8px;font-size:14px">Or try a sample:</div>
       <div class="samples" id="samples"></div>
@@ -141,7 +142,7 @@ code{background:var(--soft);padding:1px 4px;border-radius:3px}
   </div>
 
   <footer class="foot">
-    <p>Everything runs in your browser. Your numbers are not saved or sent anywhere: no cookies, no analytics, no tracking. The site is hosted on GitHub Pages, and GitHub may log visitors' IP addresses for security. See GitHub's privacy statement.</p>
+    <p>Everything runs in your browser. Your numbers are not saved or sent anywhere: no cookies, no analytics, no tracking. The site is hosted on GitHub Pages, and GitHub may log visitors' IP addresses for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub Privacy Statement</a>.</p>
     <p>A learning tool, not professional statistical advice. Check important decisions with a proper analysis.</p>
     <p>Made by Sasha Gunn · Built with Claude · MIT License</p>
   </footer>
@@ -168,20 +169,50 @@ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
 $('base').onchange=()=>{$('baseNWrap').hidden=$('base').value!=='first';};
 $('go').onclick=draw;
 
-// Turn the pasted text into [{label, v}]
+// Read one number. Understands 78.5, 78,5 (European decimal comma), 1,234 and 1.234,5 (thousands), and 78%.
+// mode: 'decimal' = a lone comma is a decimal point; 'thousands' = a comma before 3 digits groups thousands.
+function num(s,mode){
+  s=String(s).trim().replace(/%$/,'').replace(/[\s ']/g,'');
+  if(s==='')return null;
+  if(/^[-+]?\d{1,3}(\.\d{3})+,\d+$/.test(s))s=s.replace(/\./g,'').replace(',','.');          // 1.234,5
+  else if(mode!=='decimal'&&/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');  // 1,234 or 1,234.5
+  else if(/^[-+]?\d*,\d+$/.test(s))s=s.replace(',','.');                                     // 78,5
+  return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)?+s:null;
+}
+// A comma means "decimal point" if any number uses it that way (78,5). Otherwise 1,234 means thousands.
+function commaMode(tokens){return tokens.some(t=>/^[-+]?\d*,(\d{1,2}|\d{4,})%?$/.test(t.trim())||/^[-+]?\d{1,3}(\.\d{3})+,\d+%?$/.test(t.trim()))?'decimal':'thousands';}
+// Split "label<sep>value" at the last tab, else the last semicolon, else the last comma or colon.
+function splitLine(l){
+  let i=l.lastIndexOf('\t');if(i<0)i=l.lastIndexOf(';');if(i<0)i=Math.max(l.lastIndexOf(','),l.lastIndexOf(':'));
+  return i<0?null:{label:l.slice(0,i).trim(),val:l.slice(i+1).trim(),sep:l[i]};
+}
+
+// Turn the pasted text into [{label, v}], plus anything skipped and notes on how it was read
 function parse(text){
-  const out=[],bad=[];
+  const out=[],bad=[],notes=[];
   const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
-  const labelled=lines.length>1&&lines.every(l=>/[,\t;:]/.test(l)&&isNum(l.split(/[,\t;:]/).pop()));
-  if(labelled){
-    lines.forEach(l=>{const parts=l.split(/[,\t;:]/);const v=parts.pop().trim().replace(/%$/,'');out.push({label:parts.join(',').trim(),v:+v});});
+  const sp=lines.map(splitLine);
+  // Labelled lines look like "Week 3, 78.5": a label that isn't itself a number, then a number
+  const isLab=s=>!!s&&s.label!==''&&num(s.label)==null&&num(s.val)!=null;
+  const header=lines.length>2&&sp[0]&&num(sp[0].val)==null&&sp.slice(1).every(isLab);
+  const body=sp.slice(header?1:0);
+  if(lines.length>1&&body.every(isLab)){
+    const mode=body.some(s=>s.sep!==',')?commaMode(body.filter(s=>s.sep!==',').map(s=>s.val)):'thousands';
+    body.forEach(s=>out.push({label:s.label,v:num(s.val,mode)}));
+    if(header)notes.push(`Skipped the header row "${lines[0]}".`);
+    if(mode==='decimal')notes.push('Read commas inside numbers as decimal points, so 78,5 means 78.5.');
   }else{
-    lines.join(' ').split(/[\s,;\t]+/).filter(Boolean).forEach(t=>{const c=t.replace(/%$/,'');if(isNum(c))out.push({label:'',v:+c});else bad.push(t);});
+    // A plain list. Split on spaces, new lines and semicolons. A comma separates numbers only
+    // when there are no spaces or new lines, like 78,79,80.
+    const spaced=/[\s;]/.test(text.trim());
+    const toks=(spaced?text.split(/[\s;]+/):text.split(/[,;]+/)).map(t=>t.replace(/^,+|,+$/g,'')).filter(Boolean);
+    const mode=spaced?commaMode(toks):'thousands';
+    toks.forEach(t=>{const v=num(t,mode);if(v==null)bad.push(t);else out.push({label:'',v});});
+    if(spaced&&toks.some(t=>t.includes(',')))notes.push(mode==='decimal'?'Read commas inside numbers as decimal points, so 78,5 means 78.5.':'Read commas inside numbers as thousands, so 1,234 means 1234.');
   }
   out.forEach((p,i)=>{if(!p.label)p.label='Point '+(i+1);});
-  return {pts:out,bad};
+  return {pts:out,bad,notes};
 }
-function isNum(s){s=String(s).trim().replace(/%$/,'');return s!==''&&isFinite(+s);}
 
 // Each finding has: rule, the points involved, a short headline, and a full sentence.
 function analyse(pts,baseN){
@@ -257,7 +288,8 @@ function svgChart(vals,labels,o){
   const hl=(v,col,dash,lab,w)=>{if(v==null||!isFinite(v))return;g+=`<line x1="${Lm}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="${w||1.5}" ${dash?'stroke-dasharray="5 4"':''}/>`;refs.push({y:y(v),txt:`${lab} ${fmt(v)}`,col});};
   hl(o.ucl,'var(--ctx)',1,narrow?'Upper':'Upper limit');hl(o.center,'var(--ctx)',1,narrow?'Avg':(o.centerLab||'Average'),1);hl(o.lcl,'var(--ctx)',1,narrow?'Lower':'Lower limit');hl(o.target,'var(--teal)',0,'Target',2);
   refs.sort((a,b)=>a.y-b.y);for(let i=1;i<refs.length;i++)if(refs[i].y-refs[i-1].y<15)refs[i].y=refs[i-1].y+15;
-  refs.forEach(r=>{g+=`<text x="${W-R+8}" y="${r.y+4}" style="fill:${r.col};font-weight:${r.col==='var(--teal)'?700:400}">${r.txt}</text>`;});
+  // Gray lines get readable gray text; the target keeps its teal
+  refs.forEach(r=>{const tc=r.col==='var(--ctx)'?'var(--ink3)':r.col;g+=`<text x="${W-R+8}" y="${r.y+4}" style="fill:${tc};font-weight:${r.col==='var(--teal)'?700:400}">${r.txt}</text>`;});
   // The data: a gray line, with blue over the flagged stretches
   const segs=[];let cur=[];vals.forEach((v,i)=>{if(v==null){if(cur.length)segs.push(cur);cur=[];}else cur.push(i);});if(cur.length)segs.push(cur);
   segs.forEach(s=>{g+=`<polyline fill="none" stroke="var(--ctx)" stroke-width="2" stroke-linejoin="round" points="${s.map(i=>x(i)+','+y(vals[i])).join(' ')}"/>`;});
@@ -270,7 +302,7 @@ function shortLab(s){s=String(s);return s.length>10?s.slice(0,9)+'…':s;}
 function draw(){
   const err=$('err');err.textContent='';
   const fail=m=>{err.textContent=m;$('out').hidden=true;};
-  const {pts,bad}=parse($('data').value);
+  const {pts,bad,notes:readNotes}=parse($('data').value);
   if(pts.length<8)return fail(`Add at least 8 numbers. Found ${pts.length}.`+(bad.length?` Couldn't read: ${bad.slice(0,5).join(', ')}`:''));
   if(pts.length>500)return fail('That is more than 500 numbers. Paste up to 500 at a time.');
   let baseN=pts.length;
@@ -296,6 +328,7 @@ function draw(){
 
   let notes='';
   if(!a.flat&&baseN<20)notes+=`<li><span class="tag">Note</span>The limits come from only ${baseN} points. With fewer than 20 they are rough, so treat flags as hints.</li>`;
+  readNotes.forEach(t=>{notes+=`<li><span class="tag">Note</span>${esc(t)}</li>`;});
   if(bad.length)notes+=`<li><span class="tag">Note</span>Skipped ${bad.length} item${bad.length>1?'s':''} that weren't numbers: ${esc(bad.slice(0,5).join(', '))}${bad.length>5?'…':''}</li>`;
   $('finds').innerHTML=a.finds.map(f=>`<li><span class="tag blue">Rule ${f.rule}</span>${f.text}</li>`).join('')+notes;
 
